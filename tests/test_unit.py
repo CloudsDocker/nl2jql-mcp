@@ -143,3 +143,36 @@ class TestExplain:
             result = compile_jql(text)
             assert result.explanation.endswith(".")
             assert result.explanation != "An empty query, which would return nothing."
+
+
+class TestUnspecifiedVersusAny:
+    """"Not mentioned" and "explicitly all" both emit no clause but are not the same."""
+
+    def test_no_status_word_is_unspecified(self) -> None:
+        assert compile_jql("my jiras").slots.status is StatusClass.UNSPECIFIED
+
+    def test_all_including_closed_is_an_explicit_any(self) -> None:
+        assert compile_jql("all my tickets including closed").slots.status is StatusClass.ANY
+
+    def test_both_emit_no_status_clause(self) -> None:
+        for text in ("my jiras", "all my tickets including closed"):
+            assert "statusCategory" not in compile_jql(text).jql
+
+
+class TestIsSelf:
+    """A caller routing onto a "my issues" endpoint must be able to tell these apart."""
+
+    def test_my_jiras_is_self(self) -> None:
+        assert compile_jql("my jiras").slots.is_self(Role.ASSIGNEE)
+
+    def test_a_named_assignee_is_not_self(self) -> None:
+        slots = compile_jql("tickets assigned to Bob").slots
+        assert slots.role(Role.ASSIGNEE) is not None
+        assert not slots.is_self(Role.ASSIGNEE)
+
+    def test_absent_role_is_not_self(self) -> None:
+        assert not compile_jql("issues raised by Carol").slots.is_self(Role.ASSIGNEE)
+
+    def test_a_name_that_resolves_is_still_not_self(self) -> None:
+        slots = compile_jql("tickets assigned to Jenney", directory=["Jenny Wu"]).slots
+        assert not slots.is_self(Role.ASSIGNEE)

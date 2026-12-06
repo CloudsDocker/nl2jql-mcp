@@ -7,7 +7,7 @@ correct-looking JQL returns zero rows.
 
 from __future__ import annotations
 
-from .slots import Person
+from .slots import CURRENT_USER, Person
 
 _SELF_WORDS = frozenset(
     {
@@ -23,7 +23,6 @@ _SELF_WORDS = frozenset(
     }
 )
 
-CURRENT_USER = "currentUser()"
 
 
 def _edit_distance(a: str, b: str, cap: int = 3) -> int:

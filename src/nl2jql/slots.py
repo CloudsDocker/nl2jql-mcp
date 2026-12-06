@@ -9,6 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+CURRENT_USER = "currentUser()"
+
 
 class Role(StrEnum):
     """Who a person named in the question is, relative to the ticket.
@@ -39,6 +41,14 @@ class Person:
 
 
 class StatusClass(StrEnum):
+    """A status filter, where "not mentioned" and "explicitly all" differ.
+
+    Both emit no JQL clause, but a caller mapping onto an endpoint with its own
+    default - Jira's "my open issues", say - needs to tell them apart. Treating
+    UNSPECIFIED as ANY silently widens "my tickets" to include closed ones.
+    """
+
+    UNSPECIFIED = "unspecified"
     OPEN = "open"
     CLOSED = "closed"
     IN_PROGRESS = "in_progress"
@@ -59,7 +69,7 @@ class Slots:
     """Everything extracted from one question, plus what was *not* used."""
 
     people: dict[Role, Person] = field(default_factory=dict)
-    status: StatusClass = StatusClass.ANY
+    status: StatusClass = StatusClass.UNSPECIFIED
     projects: list[str] = field(default_factory=list)
     issue_keys: list[str] = field(default_factory=list)
     labels: list[str] = field(default_factory=list)
@@ -73,6 +83,16 @@ class Slots:
     def role(self, role: Role) -> Person | None:
         return self.people.get(role)
 
+    def is_self(self, role: Role) -> bool:
+        """True when this role resolved to the asking user rather than a named person.
+
+        Callers routing onto a "my issues" endpoint must check this: an endpoint that
+        means *assigned to me* will answer a question about Bob with the caller's own
+        tickets, which looks like a result and is not one.
+        """
+        person = self.people.get(role)
+        return person is not None and person.resolved == CURRENT_USER
+
     @property
     def is_empty(self) -> bool:
         return not (
@@ -83,5 +103,5 @@ class Slots:
             or self.text_terms
             or self.updated_within_days
             or self.created_within_days
-            or self.status is not StatusClass.ANY
+            or self.status is not StatusClass.UNSPECIFIED
         )
