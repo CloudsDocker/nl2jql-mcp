@@ -1,3 +1,5 @@
+<!-- mcp-name: io.github.CloudsDocker/nl2jql -->
+
 <div align="center">
 
 <h1><code>nl2jql</code></h1>

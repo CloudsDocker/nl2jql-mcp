@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.CloudsDocker/nl2jql",
+  "title": "nl2jql",
+  "description": "Compile English into JQL without losing the question. Reporter and assignee never collapse.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/CloudsDocker/nl2jql-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/CloudsDocker/nl2jql-mcp",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "nl2jql-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "NL2JQL_DIRECTORY",
+          "description": "Comma-separated names Jira knows, so a misspelling resolves instead of returning nothing",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}
