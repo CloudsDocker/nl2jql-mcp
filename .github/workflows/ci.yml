@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --all-extras --dev
+      - name: Lint
+        run: uv run ruff check .
+      - name: Test
+        run: uv run pytest
+      - name: Benchmark table is current
+        run: |
+          uv run python tools/build_benchmark.py
+          git diff --exit-code BENCHMARK.md
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+
+  mcp-sdk:
+    name: MCP server boots on mcp ${{ matrix.sdk }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: ["mcp<2", "mcp>=2"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - name: Build the server and list its tools
+        run: |
+          uv run --with '${{ matrix.sdk }}' python -c "
+          import asyncio, sys
+          sys.path.insert(0, 'src')
+          from nl2jql.mcp_server import build_server
+          tools = build_server().list_tools()
+          tools = asyncio.run(tools) if asyncio.iscoroutine(tools) else tools
+          names = sorted(t.name for t in tools)
+          assert names == ['compile', 'explain', 'resolve_person', 'validate'], names
+          print('ok:', names)
+          "

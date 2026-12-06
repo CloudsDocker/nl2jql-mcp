@@ -1,0 +1,46 @@
+# nl2jql
+
+> Compiles a natural-language Jira question into JQL without losing any part of
+> the question. Zero dependencies. Ships an MCP server. Deterministic: the same
+> question always produces the same query.
+
+## What problem it solves
+
+An LLM planner can only preserve the parts of a question its schema has room
+for. A planner with no `reporter` field turns "list jiras assigned from Jenny"
+into a bare assignee lookup and returns every ticket the user owns — no error,
+just a plausible wrong answer. nl2jql models every slot and reports any word
+that no slot claimed.
+
+## Core API
+
+- `compile_jql(text, directory=None, default_project=None) -> CompileResult`
+  Returns `.jql`, `.explanation`, `.slots`, `.confidence`, `.notes`,
+  `.clarify`, `.problems`, `.ok`. Honour `.clarify`: when non-empty, ask the
+  user before running the query.
+- `explain(jql) -> str` — JQL as one English sentence.
+- `resolve(name, directory) -> Person` — `Jenney` to `Jenny Wu`, with confidence.
+- `validate(jql) -> list[str]` — structural problems, empty when well formed.
+
+## The three fields that must never merge
+
+- `assignee` — who holds the ticket now. "assigned to Bob", "my jiras".
+- `reporter` — who created it. "from Jenny", "raised by Carol", "Dave filed".
+- changelog author — who performed a field change. NOT a JQL field; lives at
+  `/issue/{key}/changelog`. nl2jql refuses these questions rather than
+  answering a different one.
+
+"assigned by X" is ambiguous; nl2jql reads it as `reporter` and says so in
+`.notes`.
+
+## MCP tools
+
+`compile`, `explain`, `resolve_person`, `validate`. Set `NL2JQL_DIRECTORY` to a
+comma-separated list of names your Jira knows. nl2jql is not a Jira client: it
+emits a query string for whichever Jira MCP server you already run.
+
+## Links
+
+- Repository: https://github.com/CloudsDocker/nl2jql-mcp
+- Benchmark: https://github.com/CloudsDocker/nl2jql-mcp/blob/main/BENCHMARK.md
+- Corpus: https://github.com/CloudsDocker/nl2jql-mcp/blob/main/corpus/cases.jsonl

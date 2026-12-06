@@ -1,0 +1,46 @@
+{"id": "role-001", "category": "role_separation", "text": "list jiras assigned from Jenny", "jql": "assignee = currentUser() AND reporter = \"Jenny\"", "note": "The case this project was built for. 'assigned' with no target means me; 'from Jenny' is the reporter. Collapsing this to a bare assignee lookup returns every ticket you own."}
+{"id": "role-002", "category": "role_separation", "text": "my open tickets reported by Alice", "jql": "assignee = currentUser() AND reporter = \"Alice\" AND statusCategory != Done"}
+{"id": "role-003", "category": "role_separation", "text": "tickets assigned to Bob", "jql": "assignee = \"Bob\""}
+{"id": "role-004", "category": "role_separation", "text": "issues raised by Carol", "jql": "reporter = \"Carol\""}
+{"id": "role-005", "category": "role_separation", "text": "bugs Dave filed", "jql": "reporter = \"Dave\""}
+{"id": "role-006", "category": "role_separation", "text": "Erin's tickets", "jql": "assignee = \"Erin\""}
+{"id": "role-007", "category": "role_separation", "text": "tickets owned by Frank", "jql": "assignee = \"Frank\""}
+{"id": "role-008", "category": "role_separation", "text": "show me issues created by Grace that are assigned to me", "jql": "assignee = currentUser() AND reporter = \"Grace\""}
+{"id": "role-009", "category": "role_separation", "text": "what did Heidi open for me", "jql": "assignee = currentUser() AND reporter = \"Heidi\""}
+{"id": "role-010", "category": "role_separation", "text": "my jiras", "jql": "assignee = currentUser()"}
+{"id": "role-011", "category": "role_separation", "text": "tickets on my plate", "jql": "assignee = currentUser()"}
+{"id": "role-012", "category": "role_separation", "text": "reporter: ivan", "jql": "reporter = \"ivan\""}
+{"id": "role-013", "category": "role_separation", "text": "assignee = judy", "jql": "assignee = \"judy\""}
+{"id": "ambig-001", "category": "ambiguity", "text": "jiras assigned by Jenny", "jql": "assignee = currentUser() AND reporter = \"Jenny\"", "expect_notes": true, "note": "Jira has no assignable 'who assigned it' field on the issue. Read as reporter, and say so."}
+{"id": "ambig-002", "category": "ambiguity", "text": "who assigned this ticket to me", "expect_notes": true, "note": "Answerable only from the changelog. Must not be silently answered with an assignee filter."}
+{"id": "ambig-003", "category": "ambiguity", "text": "tickets about the flaky deploy pipeline from Karl", "jql": "reporter = \"Karl\" AND text ~ \"the flaky deploy pipeline\"", "note": "A person and a free-text topic in one sentence; neither may swallow the other."}
+{"id": "key-001", "category": "issue_key", "text": "show JIRA SN-24192", "jql": "key = SN-24192"}
+{"id": "key-002", "category": "issue_key", "text": "what is the status of DATAPLATCORE-964", "jql": "key = DATAPLATCORE-964"}
+{"id": "key-003", "category": "issue_key", "text": "compare DIT-2563 and DIT-2564", "jql": "key in (\"DIT-2563\", \"DIT-2564\")"}
+{"id": "status-001", "category": "status", "text": "my closed tickets", "jql": "assignee = currentUser() AND statusCategory = Done"}
+{"id": "status-002", "category": "status", "text": "unresolved issues reported by Liam", "jql": "reporter = \"Liam\" AND statusCategory != Done"}
+{"id": "status-003", "category": "status", "text": "what am I working on right now", "jql": "assignee = currentUser() AND statusCategory = \"In Progress\""}
+{"id": "status-004", "category": "status", "text": "all my tickets including closed", "jql": "assignee = currentUser()"}
+{"id": "status-005", "category": "status", "text": "outstanding bugs assigned to Mia", "jql": "assignee = \"Mia\" AND statusCategory != Done"}
+{"id": "time-001", "category": "time", "text": "my tickets updated this week", "jql": "assignee = currentUser() AND updated >= -7d"}
+{"id": "time-002", "category": "time", "text": "issues from Noah in the last 14 days", "jql": "reporter = \"Noah\" AND updated >= -14d"}
+{"id": "time-003", "category": "time", "text": "what landed on me today", "jql": "assignee = currentUser() AND updated >= -1d"}
+{"id": "time-004", "category": "time", "text": "open tickets reported by Olivia last month", "jql": "reporter = \"Olivia\" AND statusCategory != Done AND updated >= -30d"}
+{"id": "time-005", "category": "time", "text": "my issues from last quarter", "jql": "assignee = currentUser() AND updated >= -90d"}
+{"id": "proj-001", "category": "project", "text": "open issues in project SN", "jql": "project = SN AND statusCategory != Done"}
+{"id": "proj-002", "category": "project", "text": "my tickets in the EDR project", "jql": "project = EDR AND assignee = currentUser()"}
+{"id": "proj-003", "category": "project", "text": "project: DATAPLATCORE tickets reported by Peter", "jql": "project = DATAPLATCORE AND reporter = \"Peter\""}
+{"id": "label-001", "category": "label", "text": "my tickets labelled security", "jql": "assignee = currentUser() AND labels = \"security\""}
+{"id": "label-002", "category": "label", "text": "issues tagged regression reported by Quinn", "jql": "reporter = \"Quinn\" AND labels = \"regression\""}
+{"id": "order-001", "category": "order", "text": "my most recent tickets", "jql": "assignee = currentUser() ORDER BY updated DESC"}
+{"id": "order-002", "category": "order", "text": "oldest open issues assigned to Rosa", "jql": "assignee = \"Rosa\" AND statusCategory != Done ORDER BY updated ASC"}
+{"id": "fuzzy-001", "category": "fuzzy_name", "text": "list jiras assigned from Jenney", "directory": ["Jenny Wu", "Sam Patel"], "jql": "assignee = currentUser() AND reporter = \"Jenny Wu\"", "note": "A misspelled colleague is the commonest reason a correct-looking JQL returns zero rows."}
+{"id": "fuzzy-002", "category": "fuzzy_name", "text": "tickets reported by jenny.wu@corp.com", "directory": ["Jenny Wu"], "jql": "reporter = \"Jenny Wu\""}
+{"id": "fuzzy-003", "category": "fuzzy_name", "text": "issues from sam.patel", "directory": ["Jenny Wu", "Sam Patel"], "jql": "reporter = \"Sam Patel\""}
+{"id": "fuzzy-004", "category": "fuzzy_name", "text": "tickets reported by Zebediah", "directory": ["Jenny Wu", "Sam Patel"], "jql": "reporter = \"Zebediah\"", "expect_clarify": true, "note": "Not in the directory and not close to anything in it. Ask rather than return an empty table."}
+{"id": "drop-001", "category": "dropped_intent", "text": "my tickets blocked on the vendor", "expect_clarify": true, "note": "'blocked' and 'vendor' map to no slot. Saying so beats returning all of my tickets as if the question had been answered."}
+{"id": "drop-002", "category": "dropped_intent", "text": "escalated jiras from Tariq needing signoff", "expect_clarify": true, "note": "Reporter is read, but 'escalated' and 'signoff' are dropped; the caller must be told."}
+{"id": "multi-001", "category": "composite", "text": "open tickets in EDR reported by Umar updated this week, newest first", "jql": "project = EDR AND reporter = \"Umar\" AND statusCategory != Done AND updated >= -7d ORDER BY updated DESC"}
+{"id": "multi-002", "category": "composite", "text": "my in progress issues labelled urgent in project SN", "jql": "project = SN AND assignee = currentUser() AND statusCategory = \"In Progress\" AND labels = \"urgent\""}
+{"id": "empty-001", "category": "degenerate", "text": "hello", "expect_clarify": true, "note": "No filter at all. Returning every ticket in the instance is the wrong answer."}
+{"id": "empty-002", "category": "degenerate", "text": "jira", "expect_clarify": true}
