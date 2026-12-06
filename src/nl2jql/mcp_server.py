@@ -6,12 +6,13 @@ question into JQL, then hand that JQL to whichever Jira server you already run
 
 Run it:
 
-    uvx --from nl2jql-mcp nl2jql-mcp
+    uvx --from 'git+https://github.com/CloudsDocker/nl2jql-mcp#egg=nl2jql-mcp[mcp]' nl2jql-mcp
 
 Or in a client config:
 
-    {"mcpServers": {"nl2jql": {"command": "uvx",
-      "args": ["--from", "nl2jql-mcp", "nl2jql-mcp"]}}}
+    {"mcpServers": {"nl2jql": {"command": "uvx", "args": ["--from",
+      "git+https://github.com/CloudsDocker/nl2jql-mcp#egg=nl2jql-mcp[mcp]",
+      "nl2jql-mcp"]}}}
 """
 
 from __future__ import annotations

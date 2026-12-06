@@ -7,7 +7,7 @@
 Zero dependencies · ships an MCP server · every dropped word reported, never guessed
 
 <p>
-  <a href="https://pypi.org/project/nl2jql-mcp/"><img src="https://img.shields.io/pypi/v/nl2jql-mcp.svg?color=0052CC&label=pypi%20%7C%20nl2jql-mcp" alt="PyPI"></a>
+  <a href="https://github.com/CloudsDocker/nl2jql-mcp/releases/latest"><img src="https://img.shields.io/github/v/release/CloudsDocker/nl2jql-mcp?color=0052CC&label=release" alt="Release"></a>
   <a href="https://github.com/CloudsDocker/nl2jql-mcp/actions/workflows/ci.yml"><img src="https://github.com/CloudsDocker/nl2jql-mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="BENCHMARK.md"><img src="https://img.shields.io/badge/benchmark-46%20cases%20%C2%B7%2012%20categories-success" alt="Benchmark"></a>
   <img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="Zero dependencies">
@@ -64,7 +64,8 @@ question went nowhere — so a UI can ask instead of quietly answering something
 ## 30 seconds
 
 ```bash
-uvx --from nl2jql-mcp nl2jql "open tickets in EDR reported by Umar updated this week, newest first"
+uvx --from git+https://github.com/CloudsDocker/nl2jql-mcp nl2jql \
+  "open tickets in EDR reported by Umar updated this week, newest first"
 ```
 
 ```
@@ -116,12 +117,18 @@ trust.
   "mcpServers": {
     "nl2jql": {
       "command": "uvx",
-      "args": ["--from", "nl2jql-mcp[mcp]", "nl2jql-mcp"],
+      "args": [
+        "--from", "git+https://github.com/CloudsDocker/nl2jql-mcp#egg=nl2jql-mcp[mcp]",
+        "nl2jql-mcp"
+      ],
       "env": { "NL2JQL_DIRECTORY": "Jenny Wu,Sam Patel,Umar Khan" }
     }
   }
 }
 ```
+
+Tested against both `mcp` 1.x (`FastMCP`) and 2.x (`MCPServer`) in CI — the SDK renamed the
+server class in 2.0, and this handles either.
 
 | Tool | Does |
 | --- | --- |
@@ -139,7 +146,7 @@ JQL returns an empty table.
 ## Use it as a library
 
 ```bash
-pip install nl2jql-mcp
+pip install git+https://github.com/CloudsDocker/nl2jql-mcp
 ```
 
 ```python
@@ -231,13 +238,19 @@ one was found by the corpus, not by review.
 ## Install
 
 ```bash
-pip install nl2jql-mcp          # library + CLI
-pip install 'nl2jql-mcp[mcp]'   # + the MCP server
+pip install git+https://github.com/CloudsDocker/nl2jql-mcp            # library + CLI
+pip install 'git+https://github.com/CloudsDocker/nl2jql-mcp#egg=nl2jql-mcp[mcp]'   # + MCP server
 ```
+
+A PyPI release is not out yet, so there is deliberately no `pip install nl2jql-mcp` above — a
+quickstart that does not run is worse than one extra line of URL. `release.yml` publishes on a
+`v*` tag once trusted publishing is configured; this README changes in the same commit.
+
+From source:
 
 ```bash
 git clone https://github.com/CloudsDocker/nl2jql-mcp && cd nl2jql-mcp
-uv sync && uv run pytest
+uv sync --all-extras --dev && uv run pytest
 ```
 
 ## Contributing

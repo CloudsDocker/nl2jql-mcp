@@ -1,0 +1,51 @@
+name: Release
+
+# Cut a release by pushing a tag:  git tag v0.1.1 && git push origin v0.1.1
+#
+# PyPI uses trusted publishing, so no API token lives in this repo. Configure the
+# publisher once at https://pypi.org/manage/account/publishing/ with:
+#   project: nl2jql-mcp   owner: CloudsDocker   repo: nl2jql-mcp
+#   workflow: release.yml  environment: pypi
+# Until that is done the `pypi` job fails and the rest of the release still succeeds.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build distribution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv build
+      - run: uvx twine check dist/*
+      - name: The built wheel installs and runs
+        run: |
+          uvx --from ./dist/nl2jql_mcp-*.whl nl2jql \
+            "list jiras assigned from Jenny" -d "Jenny Wu" | tee /tmp/out.txt
+          grep -q 'assignee = currentUser() AND reporter = "Jenny Wu"' /tmp/out.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  pypi:
+    name: publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/nl2jql-mcp/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
