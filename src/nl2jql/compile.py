@@ -13,6 +13,7 @@ _STATUS_CLAUSE = {
     StatusClass.OPEN: "statusCategory != Done",
     StatusClass.CLOSED: "statusCategory = Done",
     StatusClass.IN_PROGRESS: 'statusCategory = "In Progress"',
+    StatusClass.UNSPECIFIED: "",
     StatusClass.ANY: "",
 }
 

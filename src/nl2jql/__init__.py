@@ -12,7 +12,7 @@ from .extract import extract
 from .people import resolve
 from .slots import Person, Role, Slots, StatusClass
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "CompileResult",
